@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "bsm447-odev-G231210049",
-    "slug": "bsm447-odev-G231210049",
+    "name": "Bit Bilgi",
+    "slug": "bit-bilgi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,8 +10,9 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.g231210049.bitbilgi",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2f5d50",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
