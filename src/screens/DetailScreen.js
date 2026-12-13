@@ -1,25 +1,81 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+
+import shuffle from '../utils/shuffle';
 
 export default function DetailScreen({ route }) {
   // Seçilen soru, Liste ekranından navigasyon parametresiyle gelir
   const { soru } = route.params;
 
+  // Şıklar ekran açılınca bir kez karıştırılır; seçim yapınca yeniden karışmaz
+  const siklar = useMemo(() => shuffle([soru.correct, ...soru.incorrect]), [soru]);
+
+  // Henüz seçim yoksa null; seçim yapılınca şıkkın metni
+  const [secilenSik, setSecilenSik] = useState(null);
+
+  function sikStili(sik) {
+    if (sik !== secilenSik) {
+      return stiller.sik;
+    }
+    return [stiller.sik, sik === soru.correct ? stiller.dogru : stiller.yanlis];
+  }
+
   return (
-    <View style={stiller.ekran}>
+    <ScrollView style={stiller.ekran} contentContainerStyle={stiller.icerik}>
       <Text style={stiller.soruMetni}>{soru.text}</Text>
-    </View>
+
+      {siklar.map((sik) => (
+        <Pressable
+          key={sik}
+          style={sikStili(sik)}
+          onPress={() => setSecilenSik(sik)}
+          disabled={secilenSik !== null}
+        >
+          <Text style={[stiller.sikYazisi, sik === secilenSik && stiller.seciliYazi]}>
+            {sik}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }
 
 const stiller = StyleSheet.create({
   ekran: {
     flex: 1,
-    padding: 16,
     backgroundColor: '#f4f1ea',
   },
+  icerik: {
+    padding: 16,
+    gap: 10,
+  },
   soruMetni: {
+    marginBottom: 8,
     fontSize: 18,
     fontWeight: 'bold',
     color: '#22332d',
+  },
+  sik: {
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#cfc8b8',
+    backgroundColor: '#ffffff',
+  },
+  dogru: {
+    borderColor: '#3f8f5b',
+    backgroundColor: '#3f8f5b',
+  },
+  yanlis: {
+    borderColor: '#b8443a',
+    backgroundColor: '#b8443a',
+  },
+  sikYazisi: {
+    fontSize: 15,
+    color: '#22332d',
+  },
+  seciliYazi: {
+    color: '#ffffff',
+    fontWeight: 'bold',
   },
 });
