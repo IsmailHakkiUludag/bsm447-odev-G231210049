@@ -23,6 +23,12 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0757e9b9-c914-431a-9e97-8af790cb5299"
+      }
+    },
+    "owner": "ismailuludag"
   }
 }
