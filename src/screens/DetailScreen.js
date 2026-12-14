@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import shuffle from '../utils/shuffle';
+import { cikar, kaydet, kayitliMi } from '../storage/saved';
 
 export default function DetailScreen({ route }) {
   // Seçilen soru, Liste ekranından navigasyon parametresiyle gelir
@@ -12,6 +13,26 @@ export default function DetailScreen({ route }) {
 
   // Henüz seçim yoksa null; seçim yapılınca şıkkın metni
   const [secilenSik, setSecilenSik] = useState(null);
+
+  // Bu soru "Tekrar edeceğim sorular" içinde mi? Ekran açılınca depodan okunur
+  const [kayitli, setKayitli] = useState(false);
+
+  useEffect(() => {
+    async function kontrolEt() {
+      setKayitli(await kayitliMi(soru.key));
+    }
+    kontrolEt();
+  }, [soru]);
+
+  async function kayitDugmesineBas() {
+    if (kayitli) {
+      await cikar(soru.key);
+      setKayitli(false);
+    } else {
+      await kaydet(soru);
+      setKayitli(true);
+    }
+  }
 
   function sikStili(sik) {
     if (sik !== secilenSik) {
@@ -36,6 +57,12 @@ export default function DetailScreen({ route }) {
           </Text>
         </Pressable>
       ))}
+
+      <Pressable style={stiller.kayitDugmesi} onPress={kayitDugmesineBas}>
+        <Text style={stiller.kayitYazisi}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -76,6 +103,18 @@ const stiller = StyleSheet.create({
   },
   seciliYazi: {
     color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  kayitDugmesi: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#2f5d50',
+  },
+  kayitYazisi: {
+    color: '#ffffff',
+    fontSize: 15,
     fontWeight: 'bold',
   },
 });
